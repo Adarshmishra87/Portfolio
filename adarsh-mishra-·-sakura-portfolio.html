@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adarsh Mishra — Python Backend Developer</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --ink: #141210;
+      --muted: #6f6a62;
+      --line: rgba(20, 18, 16, .14);
+      --accent: #e0483b;
+      --accent2: #2f6bff;
+      --green: #0e9f6e;
+      --gold: #c9962c;
+      --violet: #7c4dd4;
+      --card: #fffdf9;
+      --mono: "Courier New", monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Georgia", "Times New Roman", serif;
+      overflow-x: hidden;
+      cursor: none
+    }
+
+    a {
+      color: inherit;
+      cursor: none
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .grain {
+      position: fixed;
+      inset: -100px;
+      pointer-events: none;
+      z-index: 998;
+      opacity: .05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grain 8s steps(10) infinite
+    }
+
+    @keyframes grain {
+
+      0%,
+      100% {
+        transform: translate(0, 0)
+      }
+
+      20% {
+        transform: translate(-40px, 30px)
+      }
+
+      40% {
+        transform: translate(30px, -50px)
+      }
+
+      60% {
+        transform: translate(-50px, -20px)
+      }
+
+      80% {
+        transform: translate(40px, 40px)
+      }
+    }
+
+    #cursor {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      z-index: 1000;
+      pointer-events: none;
+      transform: translate(-50%, -50%)
+    }
+
+    #cursorRing {
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(224, 72, 59, .5);
+      border-radius: 50%;
+      z-index: 1000;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: width .3s, height .3s, border-color .3s, background .3s
+    }
+
+    #cursorRing.big {
+      width: 64px;
+      height: 64px;
+      border-color: var(--accent2);
+      background: rgba(224, 72, 59, .06)
+    }
+
+    /* ============ META BAR (status strip, like the reference) ============ */
+    #metaBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 6vw;
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(247, 244, 238, .85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    #metaBar b {
+      color: var(--ink);
+      font-weight: bold
+    }
+
+    #metaBar .avail {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    #metaBar .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 1.4s steps(2) infinite
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: .15
+      }
+    }
+
+    #metaBar .hideS {
+      display: inline
+    }
+
+    @media(max-width:760px) {
+      #metaBar .hideS {
+        display: none
+      }
+    }
+
+    #progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: var(--accent);
+      z-index: 901;
+      width: 0
+    }
+
+    /* ============ PRELOADER ============ */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--ink);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: var(--bg);
+      font-family: var(--mono)
+    }
+
+    #preloader .big {
+      font-size: clamp(1.2rem, 4vw, 2.2rem);
+      letter-spacing: .34em;
+      opacity: 0
+    }
+
+    #preloader .bar {
+      width: 220px;
+      height: 2px;
+      background: rgba(247, 244, 238, .2);
+      margin-top: 30px;
+      overflow: hidden
+    }
+
+    #preloader .bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--accent)
+    }
+
+    #preloader .sub {
+      margin-top: 16px;
+      font-size: .6rem;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: rgba(247, 244, 238, .5);
+      opacity: 0
+    }
+
+    /* ============ LAYOUT ============ */
+    section {
+      padding: 130px 6vw
+    }
+
+    .reveal {
+      opacity: 0
+    }
+
+    .secLabel {
+      font-family: var(--mono);
+      font-size: .64rem;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .secLabel::before {
+      content: "";
+      width: 40px;
+      height: 1px;
+      background: var(--ink);
+      display: inline-block
+    }
+
+    h2.sec {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      line-height: 1.08;
+      font-weight: 400;
+      margin: 22px 0 60px;
+      max-width: 20ch
+    }
+
+    h2.sec em {
+      font-style: italic;
+      color: var(--accent)
+    }
+
+    .btn {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--ink);
+      padding: 16px 30px;
+      border-radius: 999px;
+      transition: all .35s
+    }
+
+    .btn:hover {
+      background: var(--ink);
+      color: var(--bg)
+    }
+
+    .btn.solid {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff
+    }
+
+    .btn.solid:hover {
+      background: var(--ink);
+      border-color: var(--ink)
+    }
+
+    /* ============ HERO ============ */
+    #hero {
+      min-height: 100vh;
+      padding: 0 6vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative
+    }
+
+    #hero .big {
+      font-size: clamp(2.6rem, 7.5vw, 6.4rem);
+      line-height: 1.04;
+      font-weight: 400;
+      letter-spacing: -.015em;
+      max-width: 18ch
+    }
+
+    #hero .big .u {
+      position: relative;
+      white-space: nowrap
+    }
+
+    #hero .big .u::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: .06em;
+      height: .09em;
+      width: 100%;
+      background: var(--accent);
+      opacity: .35;
+      border-radius: 3px
+    }
+
+    #hero .statement {
+      margin-top: 44px;
+      max-width: 620px;
+      font-size: clamp(1rem, 1.8vw, 1.25rem);
+      line-height: 1.75;
+      color: var(--muted)
+    }
+
+    #hero .statement b {
+      color: var(--ink)
+    }
+
+    #hero .ctaRow {
+      display: flex;
+      gap: 18px;
+      margin-top: 46px;
+      flex-wrap: wrap
+    }
+
+    .heroMeta {
+      position: absolute;
+      right: 6vw;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: right;
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 2.4
+    }
+
+    @media(max-width:900px) {
+      .heroMeta {
+        display: none
+      }
+    }
+
+    .scrollHint {
+      position: absolute;
+      bottom: 34px;
+      left: 6vw;
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .scrollHint .tick {
+      width: 1px;
+      height: 36px;
+      background: var(--ink);
+      animation: tick 2s ease-in-out infinite;
+      transform-origin: top
+    }
+
+    @keyframes tick {
+      0% {
+        transform: scaleY(0)
+      }
+
+      55% {
+        transform: scaleY(1)
+      }
+
+      100% {
+        transform: scaleY(1);
+        opacity: 0
+      }
+    }
+
+    .petal {
+      position: absolute;
+      width: 10px;
+      height: 8px;
+      background: linear-gradient(135deg, #f6b8c4, #e0483b);
+      border-radius: 60% 40% 55% 45%/55% 60% 40% 45%;
+      pointer-events: none;
+      z-index: 3
+    }
+
+    /* ============ MARQUEE ============ */
+    .marquee {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      padding: 16px 0;
+      background: var(--card)
+    }
+
+    .marquee .track {
+      display: flex;
+      gap: 56px;
+      white-space: nowrap;
+      width: max-content;
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .marquee b {
+      color: var(--ink)
+    }
+
+    /* ============ NUMBERS ============ */
+    #numbers .statGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px
+    }
+
+    @media(max-width:860px) {
+      #numbers .statGrid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 40px 32px;
+      background: var(--card);
+      transition: transform .4s, box-shadow .4s
+    }
+
+    .stat:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 50px rgba(20, 18, 16, .08)
+    }
+
+    .stat .n {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1;
+      font-weight: 400
+    }
+
+    .stat .n small {
+      font-size: .45em;
+      color: var(--muted)
+    }
+
+    .stat p {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.6
+    }
+
+    .stat:nth-child(1) .n {
+      color: var(--accent)
+    }
+
+    .stat:nth-child(2) .n {
+      color: var(--green)
+    }
+
+    .stat:nth-child(3) .n {
+      color: var(--accent2)
+    }
+
+    /* ============ CLIENTS ============ */
+    #clients .list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 30px;
+      max-width: 900px
+    }
+
+    #clients .list span {
+      font-size: clamp(1.15rem, 2.6vw, 1.9rem);
+      color: var(--muted);
+      transition: color .3s
+    }
+
+    #clients .list span:hover {
+      color: var(--ink)
+    }
+
+    #clients .list .star {
+      color: var(--accent)
+    }
+
+    /* ============ CAROUSEL (projects) ============ */
+    #projects {
+      padding-left: 0;
+      padding-right: 0;
+      overflow: hidden
+    }
+
+    #projects .secLabel,
+    #projects h2.sec {
+      margin-left: 6vw
+    }
+
+    #stage {
+      display: flex;
+      gap: 26px;
+      padding: 10px 6vw 30px;
+      cursor: grab;
+      user-select: none;
+      will-change: transform
+    }
+
+    #stage.grabbing {
+      cursor: grabbing
+    }
+
+    .proj {
+      flex: 0 0 min(420px, 84vw);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      padding: 38px 34px;
+      position: relative;
+      transition: box-shadow .4s, transform .4s
+    }
+
+    .proj:hover {
+      box-shadow: 0 26px 60px rgba(20, 18, 16, .1)
+    }
+
+    .proj .cat {
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--accent)
+    }
+
+    .proj h3 {
+      font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+      font-weight: 400;
+      margin: 14px 0 12px
+    }
+
+    .proj p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: .94rem
+    }
+
+    .proj ul {
+      margin: 16px 0 0 18px;
+      line-height: 1.75;
+      font-size: .9rem;
+      color: #45403a
+    }
+
+    .proj .meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .proj .gh {
+      display: inline-block;
+      margin-top: 20px;
+      font-family: var(--mono);
+      font-size: .64rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 4px
+    }
+
+    .proj .gh:hover {
+      color: var(--accent)
+    }
+
+    #stageHint {
+      margin: 26px 6vw 0;
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    /* ============ EXPERIENCE ============ */
+    #experience .wrap {
+      display: grid;
+      gap: 26px;
+      max-width: 900px
+    }
+
+    .exp {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 38px;
+      background: var(--card);
+      transition: transform .4s, border-color .4s
+    }
+
+    .exp:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent)
+    }
+
+    .exp h3 {
+      font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+      font-weight: 400
+    }
+
+    .exp .meta {
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 10px 0 18px
+    }
+
+    .exp ul {
+      margin-left: 18px;
+      line-height: 1.8;
+      font-size: .93rem;
+      color: #45403a
+    }
+
+    /* ============ EDUCATION + CERTS ============ */
+    .twoCol {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px
+    }
+
+    @media(max-width:900px) {
+      .twoCol {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .row {
+      padding: 30px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .row .num {
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .row h3 {
+      font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+      font-weight: 400;
+      margin-top: 8px
+    }
+
+    .row p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: .9rem
+    }
+
+    .award {
+      display: flex;
+      gap: 22px;
+      align-items: baseline;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .award .yr {
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .22em;
+      color: var(--accent);
+      min-width: 90px
+    }
+
+    .award p {
+      line-height: 1.65;
+      font-size: .92rem;
+      color: #45403a
+    }
+
+    /* ============ VALUE CTA (calculator-style, like the reference) ============ */
+    #value {
+      background: var(--ink);
+      color: var(--bg)
+    }
+
+    #value .secLabel {
+      color: rgba(247, 244, 238, .6)
+    }
+
+    #value h2.sec {
+      color: var(--bg);
+      max-width: 24ch
+    }
+
+    #value h2.sec em {
+      color: var(--gold)
+    }
+
+    .calc {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 34px
+    }
+
+    @media(max-width:860px) {
+      .calc {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .calc .cell {
+      border: 1px solid rgba(247, 244, 238, .18);
+      border-radius: 14px;
+      padding: 30px
+    }
+
+    .calc label {
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: rgba(247, 244, 238, .55)
+    }
+
+    .calc .v {
+      font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+      margin-top: 10px
+    }
+
+    .calc input {
+      margin-top: 14px;
+      width: 100%;
+      accent-color: var(--gold)
+    }
+
+    .result {
+      display: flex;
+      gap: 50px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(247, 244, 238, .18);
+      padding-top: 34px
+    }
+
+    .result .big {
+      font-size: clamp(2.2rem, 6vw, 4.4rem);
+      color: var(--gold)
+    }
+
+    .result small {
+      display: block;
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: rgba(247, 244, 238, .55);
+      margin-top: 8px
+    }
+
+    /* ============ CONTACT / FOOTER ============ */
+    footer {
+      padding: 150px 6vw 50px
+    }
+
+    footer .cta {
+      font-size: clamp(2.2rem, 7vw, 5.6rem);
+      line-height: 1.05;
+      font-weight: 400;
+      max-width: 16ch
+    }
+
+    footer .cta a {
+      text-decoration: none;
+      border-bottom: 3px solid var(--accent);
+      transition: color .3s
+    }
+
+    footer .cta a:hover {
+      color: var(--accent)
+    }
+
+    .footLinks {
+      display: flex;
+      gap: 40px;
+      margin-top: 60px;
+      flex-wrap: wrap
+    }
+
+    .footLinks a {
+      font-family: var(--mono);
+      font-size: .66rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted)
+    }
+
+    .footLinks a:hover {
+      color: var(--ink)
+    }
+
+    .footBase {
+      margin-top: 80px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: .6rem;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 12px
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="grain"></div>
+  <div id="cursor"></div>
+  <div id="cursorRing"></div>
+  <div id="progress"></div>
+
+  <!-- ============ META BAR ============ -->
+  <div id="metaBar">
+    <div><b>AM</b> — PORTFOLIO</div>
+    <div class="hideS">EST. 2022 · FIRST COMMIT</div>
+    <div class="hideS">19°04′N — 72°52′E · MUMBAI</div>
+    <div class="avail"><span class="dot"></span> AVAILABLE 2026–2027</div>
+  </div>
+
+  <!-- ============ PRELOADER ============ -->
+  <div id="preloader">
+    <div class="big">ADARSH MISHRA</div>
+    <div class="bar"><i></i></div>
+    <div class="sub">Backend systems, built to be trusted</div>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <h1 class="big">
+      <span class="line" style="display:block;overflow:hidden"><span
+          style="display:inline-block;transform:translateY(110%)">Most developers</span></span>
+      <span class="line" style="display:block;overflow:hidden"><span
+          style="display:inline-block;transform:translateY(110%)">are better than <span class="u">their
+            API</span></span></span>
+      <span class="line" style="display:block;overflow:hidden"><span
+          style="display:inline-block;transform:translateY(110%)">makes them look.</span></span>
+    </h1>
+    <p class="statement reveal" style="opacity:0">
+      I close that gap. I'm <b>Adarsh Mishra</b>, a Python Backend Developer building REST APIs, real-time WebSocket
+      services, and production-grade Python systems — engineered to be trusted on the first request, <i>and every one
+        after it.</i>
+    </p>
+    <div class="ctaRow reveal" style="opacity:0">
+      <a class="btn solid" href="mailto:adarshmishra19711@gmail.com">Let's talk</a>
+      <a class="btn" href="https://github.com/Adarshmishra87">See the code</a>
+    </div>
+    <div class="heroMeta">
+      Python · FastAPI<br />
+      PostgreSQL · Docker<br />
+      WebSockets · REST<br />
+      Working worldwide
+    </div>
+    <div class="scrollHint">
+      <div class="tick"></div><span>Scroll — here's how</span>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee">
+    <div class="track" id="mq">
+      <span><b>REST APIs</b> · FastAPI · <b>WebSockets</b> · PostgreSQL · <b>Docker</b> · Python · <b>Real-time
+          systems</b> · SQL · Git ·</span>
+    </div>
+  </div>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <div class="secLabel reveal">01 — How</div>
+    <h2 class="sec reveal">I turn how good an engineer is into <em>how good the system feels.</em></h2>
+    <p class="reveal" style="max-width:680px;line-height:1.85;color:var(--muted);font-size:1.02rem">
+      Skilled in Python, FastAPI, SQL, PostgreSQL, and Docker; experienced in technical troubleshooting, debugging, and
+      building practical software. Every system runs on rhythm: lay the track, run the train, arrive on time. Currently
+      seeking a Python Backend Developer role contributing to scalable backend systems.
+    </p>
+  </section>
+
+  <!-- ============ NUMBERS ============ -->
+  <section id="numbers">
+    <div class="secLabel reveal">02 — Let the numbers talk</div>
+    <h2 class="sec reveal">Measured, not promised.</h2>
+    <div class="statGrid">
+      <div class="stat reveal">
+        <div class="n"><span data-count="99">0</span>.44<small>%</small></div>
+        <p>Best model accuracy — Random Forest, malware classification, 5-fold cross-validation.</p>
+      </div>
+      <div class="stat reveal">
+        <div class="n"><span data-count="54">0</span><small>→ 38</small></div>
+        <p>PE-header features extracted, then reduced by selection to train the models.</p>
+      </div>
+      <div class="stat reveal">
+        <div class="n"><span data-count="3">0</span></div>
+        <p>Production-grade projects shipped: a matching engine, a watchdog, a detector.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS AS "BRANDS" LIST ============ -->
+  <section id="clients">
+    <div class="secLabel reveal">03 — The toolkit</div>
+    <h2 class="sec reveal">Everything I work with</h2>
+    <div class="list reveal" id="skillList"></div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="projects">
+    <div class="secLabel reveal">04 — Selected works</div>
+    <h2 class="sec reveal">No project like the other.</h2>
+    <div id="stage"></div>
+    <div id="stageHint">Drag, swipe, or use the left and right arrow keys to browse. Press Enter to open the centred
+      project.</div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience">
+    <div class="secLabel reveal">05 — Time in service</div>
+    <h2 class="sec reveal">Where I've worked</h2>
+    <div class="wrap">
+      <div class="exp reveal">
+        <h3>PNT Pharma — Technical Support Executive</h3>
+        <div class="meta">May 2026 – Nov 2026 · Mumbai, Maharashtra</div>
+        <ul>
+          <li>System installations, upgrades, configurations and troubleshooting across Windows 10/11 and Unix; MS
+            Office support improving performance and end-user productivity.</li>
+          <li>Developed and maintained Business Continuity Plans (BCP) with regular testing, drills and simulations for
+            organizational resilience.</li>
+          <li>Assisted vulnerability remediation — coordinated security improvements, monitored progress, ensured timely
+            closure of identified issues.</li>
+          <li>Coordinated IT projects: system implementations, infrastructure improvements, ongoing optimization of IT
+            operations.</li>
+        </ul>
+      </div>
+      <div class="exp reveal">
+        <h3>Teamware Solutions — Talent Acquisition Specialist</h3>
+        <div class="meta">Nov 2025 – Feb 2026 · Prayagraj, UP</div>
+        <ul>
+          <li>Managed talent acquisition for TCS and US-based technology requirements; sourced and screened candidates
+            for software engineering, backend, and IT positions.</li>
+          <li>Reviewed technical resumes and evaluated profiles against requirements — programming, backend development,
+            databases, cloud, DevOps.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDUCATION + CERTS ============ -->
+  <section id="education">
+    <div class="twoCol">
+      <div>
+        <div class="secLabel reveal">06 — Education</div>
+        <h2 class="sec reveal" style="font-size:clamp(1.6rem,3.6vw,2.6rem)">Foundations</h2>
+        <div class="row reveal">
+          <div class="num">B.Tech · 2022–2025</div>
+          <h3>Computer Science — CGPA 7.38</h3>
+          <p>United Institute of Technology, Prayagraj, UP</p>
+        </div>
+        <div class="row reveal">
+          <div class="num">Diploma · 2017–2020</div>
+          <h3>Mechanical Engineering — 65%</h3>
+          <p>Hanswahini Institute of Science &amp; Technology, Prayagraj, UP</p>
+        </div>
+      </div>
+      <div>
+        <div class="secLabel reveal">07 — Recognition</div>
+        <h2 class="sec reveal" style="font-size:clamp(1.6rem,3.6vw,2.6rem)">Certificates</h2>
+        <div class="award reveal"><span class="yr">2026 · Apr</span>
+          <p>Tata Cybersecurity Analyst Job Simulation — Completion Certificate, Tata</p>
+        </div>
+        <div class="award reveal"><span class="yr">2025 · Aug</span>
+          <p>Falling Walls Lab, Bengaluru — Certificate of Participation</p>
+        </div>
+        <div class="award reveal"><span class="yr">2025 · May</span>
+          <p>ICAISI-2025 — presented <i>"Fast and Reliable Malware Detection Using KNN"</i>, Suresh Gyan Vihar
+            University, Jaipur</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VALUE CALCULATOR ============ -->
+  <section id="value">
+    <div class="secLabel reveal">08 — What's one good hire worth to you?</div>
+    <h2 class="sec reveal">If your backend shipped <em>faster,</em></h2>
+    <div class="calc reveal">
+      <div class="cell">
+        <label>Weeks of build time</label>
+        <div class="v" id="vWeeks">12</div>
+        <input type="range" id="rWeeks" min="2" max="24" value="12" />
+      </div>
+      <div class="cell">
+        <label>Engineer rate (USD / week)</label>
+        <div class="v" id="vRate">$1,500</div>
+        <input type="range" id="rRate" min="500" max="4000" step="100" value="1500" />
+      </div>
+      <div class="cell">
+        <label>Faster with the right hire</label>
+        <div class="v" id="vSave">40%</div>
+        <input type="range" id="rSave" min="10" max="70" step="5" value="40" />
+      </div>
+    </div>
+    <div class="result reveal">
+      <div>
+        <div class="big" id="rTotal">$0</div><small>Saved on the build</small>
+      </div>
+      <div>
+        <div class="big" id="rWeeksSaved">0</div><small>Weeks back in your calendar</small>
+      </div>
+      <div style="align-self:center"><a class="btn solid" href="mailto:adarshmishra19711@gmail.com">Talk it through</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <footer>
+    <div class="secLabel reveal">09 — Contact</div>
+    <h2 class="cta reveal" style="margin-top:26px">Let's build something worth <a
+        href="mailto:adarshmishra19711@gmail.com">shipping.</a></h2>
+    <div class="footLinks reveal">
+      <a href="mailto:adarshmishra19711@gmail.com">adarshmishra19711@gmail.com</a>
+      <a href="tel:+919559358604">+91 95593 58604</a>
+      <a href="https://github.com/Adarshmishra87">GitHub</a>
+      <a href="https://linkedin.com/in/adarsh-mishra-4b5792319">LinkedIn</a>
+    </div>
+    <div class="footBase">
+      <span>© 2026 Adarsh Mishra</span>
+      <span>Mumbai, India · </span>
+      <span>Click anywhere — petals fall</span>
+    </div>
+  </footer>
+
+  <!-- ================= MINI ANIME ENGINE (anime.js-style, zero-dependency) ================= -->
+  <script>
+    const Anime = (() => {
+      const easings = {
+        linear: t => t,
+        easeOutQuad: t => 1 - (1 - t) * (1 - t),
+        easeOutCubic: t => 1 - Math.pow(1 - t, 3),
+        easeInOutQuad: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+        easeOutElastic: t => t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI / 3)) + 1,
+        easeOutExpo: t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t),
+      };
+      function parseTargets(t) {
+        if (typeof t === 'string') return [...document.querySelectorAll(t)];
+        if (t instanceof Element) return [t];
+        if (Array.isArray(t)) return t.flatMap(parseTargets);
+        return t ? [t] : [];
+      }
+      const num = v => parseFloat(v) || 0;
+      function getVal(el, p) {return num(p in el.style ? el.style[p] : getComputedStyle(el)[p]);}
+      function apply(el, p, v) {
+        if (p === 'translateX') el.style.transform = `translateX(${v}px)`;
+        else if (p === 'translateY') el.style.transform = `translateY(${v}px)`;
+        else if (p === 'scale') el.style.transform = `scale(${v})`;
+        else if (p === 'strokeDashoffset') el.style.strokeDashoffset = v;
+        else el.style[p] = v;
+      }
+      function animate(params) {
+        const targets = parseTargets(params.targets);
+        if (!targets.length) return {pause() { } };
+        const props = {};
+        for (const k of ['opacity', 'translateX', 'translateY', 'scale', 'width', 'height'])
+          if (k in params) props[k] = params[k];
+        const dur = params.duration ?? 800, delay = params.delay ?? 0,
+          easing = easings[params.easing || 'easeOutQuad'] || easings.linear,
+          complete = params.complete;
+        const jobs = targets.map((el, i) => {
+          const dl = typeof delay === 'function' ? delay(el, i) : delay;
+          const from = {}, to = {};
+          for (const p in props) {
+            const spec = props[p];
+            from[p] = spec.from !== undefined ? num(spec.from) : getVal(el, p);
+            to[p] = typeof spec === 'function' ? spec(el, i) : num(typeof spec === 'object' ? spec.value ?? spec.to : spec);
+          }
+          return {el, from, to, dl};
+        });
+        const t0 = performance.now();
+        let raf;
+        function frame(now) {
+          const elapsed = now - t0;
+          let done = true;
+          for (const j of jobs) {
+            const t = Math.min(1, Math.max(0, (elapsed - j.dl) / dur));
+            if (t < 1) done = false;
+            const e = easing(t);
+            for (const p in j.to) apply(j.el, p, j.from[p] + (j.to[p] - j.from[p]) * e);
+          }
+          if (!done) raf = requestAnimationFrame(frame);
+          else if (complete) complete();
+        }
+        raf = requestAnimationFrame(frame);
+        return {pause: () => cancelAnimationFrame(raf)};
+      }
+      return {animate, stagger: (step, start = 0) => (el, i) => start + i * step, easings};
+    })();
+    const anime = Anime;
+  </script>
+
+  <!-- ================= INTERACTIONS ================= -->
+  <script>
+    const {animate, stagger} = Anime;
+
+    /* ---------- preloader ---------- */
+    const pre = document.getElementById('preloader');
+    animate({targets: '#preloader .big', opacity: {from: 0, value: 1}, duration: 1100, easing: 'easeOutExpo'});
+    animate({targets: '#preloader .bar i', width: {from: 0, value: 220}, duration: 1800, easing: 'easeInOutQuad'});
+    animate({targets: '#preloader .sub', opacity: {from: 0, value: .9}, duration: 900, delay: 500});
+    setTimeout(() => {
+      animate({targets: pre, opacity: {from: 1, value: 0}, duration: 800, easing: 'easeInOutQuad', complete: () => pre.remove()});
+      heroIntro();
+    }, 2200);
+
+    function heroIntro() {
+      animate({targets: '.heroName .line span, #hero .big .line span', translateY: {from: 110, value: 0}, duration: 1400, easing: 'easeOutExpo', delay: stagger(130)});
+      animate({targets: '#hero .statement', opacity: {from: 0, value: 1}, translateY: {from: 24, value: 0}, duration: 1100, delay: 900});
+      animate({targets: '#hero .ctaRow', opacity: {from: 0, value: 1}, translateY: {from: 18, value: 0}, duration: 1000, delay: 1200});
+      animate({targets: '.heroMeta', opacity: {from: 0, value: 1}, duration: 1200, delay: 1500});
+      animate({targets: '.scrollHint', opacity: {from: 0, value: 1}, duration: 900, delay: 1800});
+      animate({targets: '#metaBar', opacity: {from: 0, value: 1}, duration: 900, delay: 300});
+    }
+
+    /* ---------- marquee ---------- */
+    (function () {
+      const track = document.getElementById('mq');
+      const unit = track.innerHTML;
+      track.innerHTML = unit + unit + unit;
+      let x = 0;
+      function drift() {
+        x -= .6; if (Math.abs(x) >= track.scrollWidth / 3) x = 0;
+        track.style.transform = `translateX(${x}px)`; requestAnimationFrame(drift);
+      }
+      requestAnimationFrame(drift);
+    })();
+
+    /* ---------- skills list (clients-list style) ---------- */
+    const skills = ['Python', 'FastAPI', 'PostgreSQL', 'WebSockets', 'Docker', 'MySQL', 'MongoDB', 'Java', 'SQL', 'Scikit-learn', 'REST APIs', 'Git & GitHub', 'Linux', 'psutil', 'GPT-4/4o', 'Claude', 'Gemini', 'LLaMA', 'Mistral', 'Prompt Engineering', 'Bootstrap', 'HTML & CSS'];
+    const sl = document.getElementById('skillList');
+    skills.forEach(s => {
+      const star = document.createElement('span'); star.textContent = '*'; star.className = 'star'; sl.appendChild(star);
+      const el = document.createElement('span'); el.textContent = s; sl.appendChild(el);
+    });
+
+    /* ---------- draggable carousel with arrow keys ---------- */
+    const stage = document.getElementById('stage');
+    const projects = [
+      ['Real-time systems', 'Real-Time Trading Matching Engine', 'June 2025 · Python · FastAPI · WebSockets',
+        'A deterministic order-matching engine with an in-memory order book and live WebSocket market data — built to behave identically under load, every single tick.',
+        ['REST endpoints for order submission, cancellation, retrieval, and market data.',
+          'Price-time priority matching with FIFO queues for Market, Limit, IOC, and FOK orders; full and partial execution.',
+          'Bid/ask management, price-level aggregation, order inspection, Best Bid/Offer calculation.',
+          'WebSocket trade notifications with unique trade IDs and New → Filled/Cancelled transitions.'],
+        'https://github.com/Adarshmishra87'],
+      ['Security tooling', 'Camera Access Watchdog', 'Apr 2026 · Python · Windows Registry · psutil',
+        'A Windows monitoring tool that watches camera-access records every two seconds and tells you exactly which process is looking through the lens.',
+        ['Polls camera-access records approximately every 2 seconds to identify responsible applications or processes.',
+          'psutil resolves process IDs and executable paths; real-time alerts with Allow and Block & Kill actions.',
+          'Trusted-app allowlisting and one-shot status checks.',
+          'CSV audit logging of camera events and user decisions.'],
+        'https://github.com/Adarshmishra87'],
+      ['Machine learning', 'ML-Based Malware Detection', 'May 2025 · Python · Scikit-learn',
+        'A classifier that reads the static bones of an executable — its PE headers — and decides benign or malicious before it ever runs.',
+        ['54 static PE-header attributes extracted; preprocessing and feature selection reduced the input space to 38 features.',
+          'KNN, SVM, CNN, and Random Forest compared with grid search and 5-fold cross-validation.',
+          'Random Forest reached 99.44% accuracy on the evaluated dataset.'],
+        'https://github.com/Adarshmishra87'],
+    ];
+    projects.forEach(([cat, title, meta, desc, points, gh], i) => {
+      const el = document.createElement('div');
+      el.className = 'proj';
+      el.dataset.idx = i;
+      el.innerHTML = `<div class="cat">${cat}</div><h3>${title}</h3><div class="meta" style="margin:8px 0 14px;border:none;padding:0">${meta}</div><p>${desc}</p>
+    <ul>${points.map(p => `<li>${p}</li>`).join('')}</ul>
+    <a class="gh" href="${gh}">View on GitHub →</a>
+    <div class="meta"><span>Year · ${meta.split('·')[0].trim()}</span><span>${String(i + 1).padStart(2, '0')} / 0${projects.length}</span></div>`;
+      stage.appendChild(el);
+    });
+    /* drag to scroll */
+    let isDown = false, startX = 0, scrollStart = 0;
+    stage.addEventListener('mousedown', e => {isDown = true; startX = e.pageX; scrollStart = stage.scrollLeft; stage.classList.add('grabbing');});
+    stage.addEventListener('mouseleave', () => {isDown = false; stage.classList.remove('grabbing');});
+    stage.addEventListener('mouseup', () => {isDown = false; stage.classList.remove('grabbing');});
+    stage.addEventListener('mousemove', e => {if (!isDown) return; e.preventDefault(); stage.scrollLeft = scrollStart - (e.pageX - startX);});
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') stage.scrollBy({left: 340, behavior: 'smooth'});
+      if (e.key === 'ArrowLeft') stage.scrollBy({left: -340, behavior: 'smooth'});
+    });
+
+    /* ---------- scroll reveals + counters ---------- */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        io.unobserve(el);
+        animate({
+          targets: el, opacity: {from: 0, value: 1}, translateY: {from: 40, value: 0}, duration: 1100, easing: 'easeOutExpo',
+          delay: (Array.from(el.parentElement.children).indexOf(el) % 3) * 140
+        });
+      });
+    }, {threshold: .15});
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* odometer-style counters */
+    const cio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      const el = e.target, to = +el.dataset.count, t0 = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - t0) / 1700), ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(to * ease);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }), {threshold: .6});
+    document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+
+    /* ---------- value calculator ---------- */
+    const rW = document.getElementById('rWeeks'), rR = document.getElementById('rRate'), rS = document.getElementById('rSave');
+    function recalc() {
+      const w = +rW.value, r = +rR.value, s = +rS.value;
+      document.getElementById('vWeeks').textContent = w;
+      document.getElementById('vRate').textContent = '$' + r.toLocaleString();
+      document.getElementById('vSave').textContent = s + '%';
+      const saved = Math.round(w * (s / 100) * r);
+      document.getElementById('rTotal').textContent = '$' + saved.toLocaleString();
+      document.getElementById('rWeeksSaved').textContent = Math.round(w * s / 100);
+    }
+    [rW, rR, rS].forEach(r => r.addEventListener('input', recalc)); recalc();
+
+    /* ---------- progress bar ---------- */
+    document.addEventListener('scroll', () => {
+      const doc = document.documentElement;
+      const p = Math.min(1, doc.scrollTop / (doc.scrollHeight - window.innerHeight));
+      document.getElementById('progress').style.width = (p * 100) + '%';
+    });
+
+    /* ---------- cursor ---------- */
+    const cur = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+    let rx = 0, ry = 0, mx = 0, my = 0;
+    document.addEventListener('mousemove', e => {mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px';});
+    (function follow() {rx += (mx - rx) * .14; ry += (my - ry) * .14; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(follow);})();
+    document.querySelectorAll('a, .btn, .stat, .exp, .proj, h3').forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('big'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('big'));
+    });
+
+    /* ---------- petals on click ---------- */
+    const PETALS = ['linear-gradient(135deg,#f6b8c4,#e0483b)', 'linear-gradient(135deg,#bfe3d0,#0e9f6e)', 'linear-gradient(135deg,#b9cbf7,#2f6bff)', 'linear-gradient(135deg,#ecd9a8,#c9962c)'];
+    document.addEventListener('click', ev => {
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+          const p = document.createElement('div');
+          p.className = 'petal';
+          p.style.position = 'fixed';
+          p.style.background = PETALS[i % PETALS.length];
+          p.style.left = (ev.clientX - 60 + Math.random() * 120) + 'px';
+          p.style.top = (ev.clientY - 30) + 'px';
+          document.body.appendChild(p);
+          const t0 = performance.now(), dur = 2400 + Math.random() * 1400, dx = (Math.random() - .5) * 160;
+          function step(now) {
+            const t = (now - t0) / dur;
+            if (t >= 1) {p.remove(); return;}
+            p.style.transform = `translate(${dx * t + Math.sin(t * 8) * 14}px, ${t * (window.innerHeight)}px) rotate(${t * 420}deg)`;
+            p.style.opacity = .9 - t;
+            requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }, i * 90);
+      }
+    });
+
+    /* ---------- gentle hero petals ---------- */
+    const hero = document.getElementById('hero');
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.background = PETALS[Math.floor(Math.random() * PETALS.length)];
+      p.style.left = Math.random() * 100 + '%';
+      p.style.top = '-10px';
+      hero.appendChild(p);
+      const dur = 8000 + Math.random() * 6000, drift = (Math.random() - .5) * 200;
+      const t0 = performance.now();
+      function step(now) {
+        const t = (now - t0) / dur;
+        if (t >= 1) {p.remove(); return;}
+        p.style.transform = `translate(${drift * t + Math.sin(t * 10) * 20}px, ${t * (hero.offsetHeight + 40)}px) rotate(${t * 520}deg)`;
+        p.style.opacity = .55 - t * .4;
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }, 2200);
+  </script>
+</body>
+
+</html>
